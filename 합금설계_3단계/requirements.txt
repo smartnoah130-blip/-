@@ -1,3 +1,0 @@
-# 3단계 추가분 (2단계 requirements.txt도 함께 설치)
-pycalphad>=0.11
-numpy>=1.24
