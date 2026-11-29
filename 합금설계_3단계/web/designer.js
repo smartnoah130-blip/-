@@ -156,9 +156,11 @@
       }
     }
     // 4) 원소 제외·범위
+    const ALLN = Object.entries(KO).flatMap(([e, n]) => [e, ...n]).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
     for (const [e, names] of Object.entries(KO)) {
       const alts = [e, ...names].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-      const ex = new RegExp(`(?:^|[^a-z가-힣])(?:${alts})(?:은|는|을|를|이|가)?\\s*(?:빼고|빼서|빼|제외|없이|없는|안 ?넣|넣지 ?말|금지|쓰지 ?말|안 ?쓰|말고|x\\b)`, "i");
+      // "니켈이랑 몰리브덴 없이"처럼 여러 원소를 이어 말해도 앞의 원소까지 뺌
+      const ex = new RegExp(`(?:^|[^a-z가-힣])(?:${alts})(?:은|는|을|를|이|가)?(?:\\s*(?:이랑|랑|와|과|하고|,|·|및)\\s*(?:${ALLN})(?:은|는|을|를|이|가)?)*\\s*(?:빼고|빼서|빼|뺀|제외|없이|없는|안 ?넣|넣지 ?말|금지|쓰지 ?말|안 ?쓰|말고|안 ?들어(?:간|가|있)|들어가지 ?않|들어있지 ?않|포함하지 ?않|포함 ?안|배제|x\\b)`, "i");
       const ex2 = new RegExp(`(?:no|without|노)\\s*(?:${alts})(?![a-z])`, "i");
       if (ex.test(t) || ex2.test(t)) { if (!spec.exclude.includes(e)) spec.exclude.push(e); continue; }
       const bd = new RegExp(`(?:^|[^a-z가-힣])(?:${alts})\\s*(?:은|는|을|를|이|가)?\\s*(\\d*\\.?\\d+)\\s*%?\\s*(이하|미만|이상|넘게|까지|정도|쯤)`, "i");
@@ -291,28 +293,93 @@
   }
   const yieldUI = () => new Promise(r => setTimeout(r, 0));
 
+  // 실존 강종 + 최적 열처리: 거친 격자로 모두 훑고, 상위 몇 개만 촘촘히 다듬음
+  const COARSE_T = [0, 205, 315, 425, 540, 650], FINE_T = [0, 150, 205, 260, 315, 370, 425, 480, 540, 595, 650, 705];
+  function bestProcFor(spec, p, ps, temps0) {
+    let best = null;
+    for (const c of ps.coolings) {
+      const temps = c >= 2 && !ps.temperOff ? temps0 : [0];
+      for (const T of temps) {
+        const proc = { cooling: c, aust_T: p.proc.aust_T, temper_T: T, temper_h: ps.temper_h, size_mm: ps.size };
+        const r = score(spec, p.comp, proc);
+        if (!best || r.s > best.r.s) best = { preset: p, comp: { ...p.comp }, proc, r };
+      }
+    }
+    return best;
+  }
+  function allowedPresets(spec) {
+    return D.presets.filter(p => !spec.exclude.some(e => (p.comp[e] || 0) >= 0.15) &&
+      !Object.entries(spec.bounds).some(([e, [lo, hi]]) => (p.comp[e] || 0) < lo - 1e-9 || (p.comp[e] || 0) > hi + 1e-9));
+  }
+
+  // 마지막 다듬기: 가장 좋은 설계를 조금씩 바꿔 보며 점수가 오르면 받아들임(언덕 오르기)
+  function polish(spec, ind, b, ps, iters) {
+    let cur = ind;
+    for (let i = 0; i < iters; i++) {
+      const cand = { comp: { ...cur.comp }, proc: { ...cur.proc } };
+      const k = Math.random();
+      if (k < 0.7) {
+        const e = pick(EL), span = (b[e][1] - b[e][0]) * 0.06;
+        cand.comp[e] += (Math.random() - 0.5) * 2 * span;
+        if (Math.random() < 0.3) { const e2 = pick(EL); cand.comp[e2] += (Math.random() - 0.5) * 2 * (b[e2][1] - b[e2][0]) * 0.06; }
+      } else if (k < 0.9 && cand.proc.temper_T > 0) cand.proc.temper_T = snap(Math.min(705, Math.max(150, cand.proc.temper_T + (Math.random() - 0.5) * 50)), 5);
+      else cand.proc.aust_T = snap(Math.min(925, Math.max(790, cand.proc.aust_T + (Math.random() - 0.5) * 30)), 5);
+      repair(cand, b, ps);
+      cand.r = score(spec, cand.comp, cand.proc);
+      if (cand.r.s > cur.r.s) cur = cand;
+    }
+    return cur;
+  }
+
   async function search(spec, onProgress, opts = {}) {
     await E.ready;
     const b = elBounds(spec), ps = procSpace(spec);
     const POP = opts.pop || 90, GEN = opts.gen || 22;
-    // 초기 개체: 실제 강종 조성(학습 데이터) + 무작위 공정 → 적용 범위 안에서 출발
-    const base = E.trainComps.filter(c => spec.exclude.every(e => (c[e] || 0) < 0.15));
-    let pop = [];
-    for (let i = 0; i < POP; i++) {
-      const c0 = base.length ? pick(base) : Object.fromEntries(EL.map(e => [e, rnd(...b[e])]));
-      pop.push(repair({ comp: { ...c0 }, proc: randomProc(ps) }, b, ps));
+    const prog = f => onProgress && onProgress(Math.min(f, 1));
+    // 1) 실존 강종을 먼저 훑어서 좋은 출발점으로 삼음 (거친 격자 → 상위 12개만 촘촘히)
+    const cands = allowedPresets(spec);
+    let steels = [];
+    for (let i = 0; i < cands.length; i++) {
+      const bp = bestProcFor(spec, cands[i], ps, COARSE_T); if (bp) steels.push(bp);
+      if (i % 20 === 19) { prog(0.18 * i / cands.length); await yieldUI(); }
     }
-    const evalAll = async (arr, g) => { for (let i = 0; i < arr.length; i++) { if (!arr[i].r) arr[i].r = score(spec, arr[i].comp, arr[i].proc); if (i % 15 === 14) { onProgress && onProgress((g + i / arr.length) / (GEN + 2)); await yieldUI(); } } };
+    steels.sort((x, y) => y.r.s - x.r.s);
+    steels = steels.map((x, i) => i < 12 ? (bestProcFor(spec, x.preset, ps, FINE_T) || x) : x).sort((x, y) => y.r.s - x.r.s);
+    prog(0.2);
+    // 2) 유전 알고리즘: 상위 강종 + 학습 데이터 조성에서 출발
+    const base = E.trainComps.filter(c => spec.exclude.every(e => (c[e] || 0) < 0.15));
+    // 내후성·원료비 한도 조건은 처음부터 두 번 따로 돌려 운 나쁘게 놓치는 일을 줄임
+    const rounds = spec.minCI != null || spec.maxCost != null ? 2 : 1;   // 용접 조건은 두 번 돌려도 나아지지 않아(시험 결과) 제외
+    const POPR = rounds > 1 ? Math.round(POP * 0.75) : POP;
+    const runGA = async (round) => {
+    let pop = (round === 0 ? steels.slice(0, 6) : []).map(x => repair({ comp: { ...x.comp }, proc: { ...x.proc }, r: x.r }, b, ps));
+    pop.forEach(x => { x.r = null; });
+    while (pop.length < POPR) {
+      const c0 = base.length ? pick(base) : Object.fromEntries(EL.map(e => [e, rnd(...b[e])]));
+      const ind = { comp: { ...c0 }, proc: randomProc(ps) };
+      // 내후성 조건이면 내후성에 효과 있는 원소(Cu·Ni·Cr·Si)를 넣은 후보를 4분의 1쯤 섞어 출발 (좁은 만족 구간을 놓치지 않게)
+      if (spec.minCI != null && Math.random() < 0.25) {
+        const lift = { Cu: [0.25, 0.5], Ni: [0.3, 1.0], Cr: [0.4, 1.2], Si: [0.3, 0.6] };
+        for (const [e, [lo, hi]] of Object.entries(lift)) if (!spec.exclude.includes(e) && b[e] && b[e][1] > 0) ind.comp[e] = Math.max(ind.comp[e], rnd(lo, Math.min(hi, b[e][1])));
+      }
+      pop.push(repair(ind, b, ps));
+    }
+    const evalAll = async (arr, g) => { for (let i = 0; i < arr.length; i++) { if (!arr[i].r) arr[i].r = score(spec, arr[i].comp, arr[i].proc); if (i % 20 === 19) { prog(0.2 + 0.65 * (g + i / arr.length) / (GEN + 1)); await yieldUI(); } } };
     await evalAll(pop, 0);
-    for (let g = 1; g <= GEN; g++) {
+    let bestS = -1, still = 0;
+    for (let g = 1; g <= GEN + 10; g++) {      // 어려운 조건(목표 만족 90% 미만)이면 10세대 더
       pop.sort((x, y) => y.r.s - x.r.s);
-      const next = pop.slice(0, Math.round(POP * 0.15)).map(x => x);       // 엘리트
+      // 더 나아지지 않고 이미 목표를 거의 채웠으면 일찍 끝냄
+      if (pop[0].r.s > bestS * 1.002) { bestS = pop[0].r.s; still = 0; } else still++;
+      if (still >= 4 && pop[0].r.p >= 0.97 && g >= 6) break;
+      if (g > GEN && pop[0].r.p >= 0.9) break;
+      const next = pop.slice(0, Math.round(POPR * 0.15)).map(x => x);       // 엘리트
       const tour = () => { const a = pick(pop), c = pick(pop); return a.r.s > c.r.s ? a : c; };
-      while (next.length < POP) {
+      while (next.length < POPR) {
         const a = tour(), c = tour(), child = { comp: {}, proc: {} };
         for (const e of EL) child.comp[e] = Math.random() < 0.5 ? a.comp[e] : c.comp[e];
         for (const k of Object.keys(a.proc)) child.proc[k] = Math.random() < 0.5 ? a.proc[k] : c.proc[k];
-        const strength = 1 - g / (GEN + 4);
+        const strength = Math.max(0.15, 1 - g / (GEN + 4));
         for (const e of EL) if (Math.random() < 0.25) child.comp[e] += (Math.random() - 0.5) * (b[e][1] - b[e][0]) * 0.25 * strength;
         if (Math.random() < 0.3) child.proc.temper_T = child.proc.temper_T > 0 ? snap(Math.min(705, Math.max(150, child.proc.temper_T + (Math.random() - 0.5) * 160 * strength)), 5) : snap(rnd(150, 705), 5);
         if (Math.random() < 0.15) child.proc.aust_T = snap(Math.min(925, Math.max(790, child.proc.aust_T + (Math.random() - 0.5) * 60)), 5);
@@ -322,32 +389,27 @@
       pop = next;
       await evalAll(pop, g);
     }
+    return pop;
+    };
+    let pop = [];
+    for (let r = 0; r < rounds; r++) pop = pop.concat(await runGA(r));
     pop.sort((x, y) => y.r.s - x.r.s);
-    // 서로 다른 후보 3개 (조성이 너무 비슷하면 건너뜀)
-    const designs = [];
+    // 3) 서로 다른 후보 3개를 고른 뒤 각각 다듬음
     const far = (x, y) => EL.reduce((a, e) => a + ((x.comp[e] - y.comp[e]) / ((E.bounds[e][1] - E.bounds[e][0]) || 1)) ** 2, 0) > 0.01 || Math.abs(x.proc.temper_T - y.proc.temper_T) > 40 || x.proc.cooling !== y.proc.cooling;
-    for (const x of pop) { if (designs.length >= (opts.n || 3)) break; if (designs.every(d => far(d, x))) designs.push(x); }
-    onProgress && onProgress((GEN + 1) / (GEN + 2));
-    await yieldUI();
-    // 실존 강종 + 최적 열처리 (강종마다 냉각·뜨임 온도를 훑음)
-    const steels = [];
-    for (const p of D.presets) {
-      if (spec.exclude.some(e => (p.comp[e] || 0) >= 0.15)) continue;
-      if (Object.entries(spec.bounds).some(([e, [lo, hi]]) => (p.comp[e] || 0) < lo - 1e-9 || (p.comp[e] || 0) > hi + 1e-9)) continue;
-      let best = null;
-      for (const c of ps.coolings) {
-        const temps = c >= 2 && !ps.temperOff ? [0, 150, 205, 260, 315, 370, 425, 480, 540, 595, 650, 705] : [0];
-        for (const T of temps) {
-          const proc = { cooling: c, aust_T: p.proc.aust_T, temper_T: T, temper_h: ps.temper_h, size_mm: ps.size };
-          const r = score(spec, p.comp, proc);
-          if (!best || r.s > best.r.s) best = { preset: p, comp: { ...p.comp }, proc, r };
-        }
-      }
-      if (best) steels.push(best);
-      if (steels.length % 8 === 0) await yieldUI();
-    }
-    steels.sort((x, y) => y.r.s - x.r.s);
-    onProgress && onProgress(1);
+    // 어려운 조건(용접·내후성·목표 미달)은 후보를 넓게 잡아 여러 곳에서 출발해 다듬고, 다듬은 뒤 상위 3개를 고름
+    const hard = spec.weld || spec.minCI != null || spec.maxCost != null || pop[0].r.p < 0.9;
+    const want = opts.n || 3, poolN = hard ? 8 : want;
+    let designs = [];
+    for (const x of pop) { if (designs.length >= poolN) break; if (designs.every(d => far(d, x))) designs.push(x); }
+    prog(0.88); await yieldUI();
+    const iters = opts.polish ?? (hard ? 260 : 120);
+    designs = designs.map(d => polish(spec, d, b, ps, iters));
+    designs.sort((x, y) => y.r.s - x.r.s);
+    const picked = [];
+    for (const x of designs) { if (picked.length >= want) break; if (picked.every(d => far(d, x))) picked.push(x); }
+    for (const x of designs) { if (picked.length >= want) break; if (!picked.includes(x)) picked.push(x); }   // 다듬은 뒤 비슷해졌어도 3개는 보여 줌
+    designs = picked;
+    prog(1);
     return { designs, steels: steels.slice(0, opts.n || 3) };
   }
 

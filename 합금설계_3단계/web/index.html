@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>합금 설계 실험실 - AI로 강철 설계, 강도 예측, 3D 원자 구조</title>
-<meta name="description" content="원하는 강철을 말로 설명하면 AI가 성분과 열처리를 찾아 줍니다. 4140·4340 등 강종 43종의 강도 예측, 열처리 시뮬레이션, 3D 결정 구조, 알루미늄·티타늄과의 비교, 어린이용 쉬운 설명까지.">
+<meta name="description" content="원하는 강철을 말로 설명하면 AI가 성분과 열처리를 찾아 줍니다. 4140·4340 등 강종 101종의 강도 예측, 열처리 시뮬레이션, 3D 결정 구조, 알루미늄·티타늄과의 비교, 어린이용 쉬운 설명까지.">
 <meta name="keywords" content="합금 설계, 강철, 열처리, 강도 예측, 4140, 4340, 마르텐사이트, 금속 재료, 재료공학, 3D 결정 구조">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
@@ -59,8 +59,8 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
 
 /* 머리 */
-.top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.4) blur(10px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
-.top .wrap { display: flex; align-items: center; gap: 14px; height: 60px; }
+header.top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.4) blur(10px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; align-items: center; gap: 14px; height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .brand svg { width: 30px; height: 30px; }
 .brand small { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 4px; letter-spacing: 0; }
@@ -139,6 +139,12 @@ button, input, select { font: inherit; color: inherit; }
 .bubble-a { border: 1px solid var(--border); border-radius: 4px 16px 16px 16px; padding: 12px 14px; background: var(--surface-2); }
 .bubble-a .lead { font-size: 14px; margin: 0 0 8px; }
 .und { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.ask-ex button { font: inherit; font-size: 12.5px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.ask-ex button:hover { border-color: var(--accent); color: var(--accent); }
+.cmp-mini { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; min-width: 100%; } .cmp-mini th, .cmp-mini td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; } .cmp-mini th:first-child, .cmp-mini td:first-child { text-align: left; color: var(--text-2); }
+.win { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.8; }
+.bubble-a .vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; margin: 8px 0; } .bubble-a .vals div { background: var(--surface-2, var(--accent-soft)); border-radius: 10px; padding: 6px 8px; text-align: center; } .bubble-a .vals b { display: block; font-size: 16px; } .bubble-a .vals small { color: var(--muted); font-size: 11.5px; }
+.bubble-a .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .und span { font-size: 12px; border-radius: 8px; padding: 2px 9px; background: var(--info-bg); color: var(--info); }
 .ai-note { font-size: 12.5px; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
 .ai-group { font-size: 12.5px; font-weight: 800; color: var(--text-2); margin: 12px 0 6px; }
@@ -146,7 +152,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 1000px) { .ai-cards { grid-template-columns: 1fr; } }
 .dcard { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .dcard.best { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.dcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.dcard .dtop { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .dcard .nm { font-weight: 800; font-size: 15px; }
 .dcard .pr { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .dcard .vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; }
@@ -186,7 +192,7 @@ a { color: inherit; }
 a.btn { text-decoration: none; }
 .user-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
 .user-chip .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), var(--s1)); font-size: 13px; }
-@media (max-width: 1100px) { .top .wrap { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; } .nav { order: 10; width: 100%; margin-left: 0; } }
+@media (max-width: 1100px) { header.top .wrap { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; } .nav { order: 10; width: 100%; margin-left: 0; } }
 @media (max-width: 640px) { .brand span { display: none; } .easy-sw { font-size: 0; } .easy-sw::after { content: "쉬움"; font-size: 12px; } }
 .view { animation: fadein .25s ease; }
 @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -527,6 +533,104 @@ details.tbl { margin-top: 8px; font-size: 12.5px; } details.tbl summary { cursor
 .foot { color: var(--muted); font-size: 12.5px; margin: 0 0 40px; line-height: 1.6; }
 .err { color: var(--bad); background: var(--bad-bg); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* ================= 디자인 다듬기 (전체 공통) ================= */
+:root { --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-lg: 0 2px 4px rgba(20,18,12,.04), 0 18px 40px -12px rgba(20,18,12,.16); --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent); }
+html { scroll-behavior: smooth; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 8px; }
+h1, h2, h3 { letter-spacing: -0.025em; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* 버튼: 눌리는 느낌과 부드러운 전환 */
+.btn, .iconbtn, .filters button, .ai-ex button, .ask-ex button, .ai-start button { transition: transform .15s var(--ease), box-shadow .15s var(--ease), border-color .15s, background-color .15s, color .15s; }
+.btn:active, .iconbtn:active, .ai-start button:active, .ask-ex button:active { transform: scale(.97); }
+.btn.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent); filter: none; }
+.iconbtn:hover { border-color: var(--text-2); }
+
+/* 카드: 위쪽에 얇은 빛, 떠오르는 그림자 */
+.card, .feat, .steel, .dcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, white 30%) 0, var(--surface) 34px); }
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .feat, :root[data-theme="dark"] .steel, :root[data-theme="dark"] .dcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, white 12%) 0, var(--surface) 34px); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card, :root:not([data-theme="light"]) .feat, :root:not([data-theme="light"]) .steel, :root:not([data-theme="light"]) .dcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, white 12%) 0, var(--surface) 34px); } }
+.feat:hover, .steel:hover { box-shadow: var(--shadow-lg); }
+
+/* 홈: 기능 카드 아이콘을 색 있는 네모 안에, 첫 화면 바탕에 옅은 점 무늬 */
+.feat { display: flex; flex-direction: column; gap: 2px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+.feat .fi { width: 46px; height: 46px; display: grid; place-items: center; font-size: 24px; border-radius: 14px; margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--s1) 14%, var(--surface))); border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border)); }
+.feat b::after { content: " →"; color: var(--accent); opacity: 0; transition: opacity .2s, margin .2s; margin-left: -4px; }
+.feat:hover b::after { opacity: 1; margin-left: 2px; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.2px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 80% at 30% 40%, #000 0%, transparent 75%); mask-image: radial-gradient(70% 80% at 30% 40%, #000 0%, transparent 75%); }
+.hero-in { position: relative; }
+.stats > div { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.stats b { font-variant-numeric: tabular-nums; }
+
+/* ================= AI 대화 화면 ================= */
+.ai { box-shadow: var(--shadow-lg); }
+.ai-in { padding: 22px 22px 18px; }
+.ai-form { position: relative; }
+.ai-form textarea { min-height: 56px; border-radius: 14px; padding: 14px 16px; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.ai-form textarea:focus { outline: none; box-shadow: var(--ring); background: var(--surface); }
+.ai-form .btn { border-radius: 14px; }
+/* 처음 화면: 무엇을 물어볼 수 있는지 네 묶음으로 */
+.ai-start { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+@media (max-width: 1100px) { .ai-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ai-start { grid-template-columns: 1fr; } }
+.ai-grp { border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; }
+.ai-grp h4 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+.ai-grp h4 span { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); font-size: 15px; }
+.ai-grp p { margin: 0 0 2px; font-size: 12px; color: var(--muted); }
+.ai-grp button { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 7px 10px; font-size: 13px; cursor: pointer; color: var(--text); line-height: 1.35; }
+.ai-grp button:hover { border-color: var(--accent); color: var(--accent); transform: translateX(2px); }
+.ai-in:has(.ai-log:not(:empty)) .ai-start { display: none; }
+.ai-more { display: none; margin-top: 10px; font-size: 12.5px; }
+.ai-in:has(.ai-log:not(:empty)) .ai-more { display: block; }
+.ai-more button { border: 0; background: none; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0; }
+.ai-in.show-ex .ai-start { display: grid !important; }
+
+/* 말풍선: 사용자는 오른쪽 주황, AI는 왼쪽 아이콘과 함께 */
+.ai-log { gap: 14px; max-height: none; overflow: visible; }   /* 대화 안에 스크롤이 또 생기지 않게: 페이지가 함께 내려감 */
+.bubble-u { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); font-weight: 600; padding: 10px 16px; border-radius: 18px 18px 6px 18px;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 55%, transparent); animation: popin .25s var(--ease); }
+.bubble-a { position: relative; margin-left: 44px; background: var(--surface); border-radius: 6px 18px 18px 18px; padding: 14px 16px; box-shadow: var(--shadow); animation: popin .3s var(--ease); }
+.bubble-a::before { content: "AI"; position: absolute; left: -44px; top: 0; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 900; letter-spacing: .02em; color: #fff; background: linear-gradient(135deg, var(--accent), var(--s1)); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
+.bubble-a .lead { font-size: 15px; line-height: 1.6; }
+.bubble-a p { line-height: 1.7; }
+@keyframes popin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ai-bar { height: 6px; border-radius: 99px; background: var(--grid); overflow: hidden; }
+.ai-bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--s1)); background-size: 200% 100%; animation: barflow 1.4s linear infinite; transition: width .2s; }
+@keyframes barflow { to { background-position: -200% 0; } }
+.und span { border-radius: 999px; padding: 3px 10px; font-weight: 600; }
+.ai-note { border-radius: 12px; padding: 9px 12px; line-height: 1.65; font-size: 13px; border: 1px solid color-mix(in srgb, var(--warn) 18%, transparent); }
+.ai-group { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 16px 0 8px; }
+.ai-group::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.dcard { border-radius: 16px; padding: 14px; gap: 8px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+.dcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.dcard.best { position: relative; }
+.dcard.best::before { content: "추천"; position: absolute; top: -9px; left: 12px; font-size: 11px; font-weight: 800; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), var(--accent-2)); padding: 1px 8px; border-radius: 999px; }
+.dcard .dtop { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.dcard .vals div { border-radius: 10px; padding: 6px 2px; }
+.bubble-a .vals div { border: 1px solid var(--border); background: var(--surface-2); }
+.bubble-a .vals b { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.cmp-mini { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; border-collapse: separate; border-spacing: 0; }
+.cmp-mini thead th { background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+.cmp-mini tr:last-child td { border-bottom: 0; }
+.cmp-mini tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+
+/* 휴대폰: AI 아이콘을 말풍선 안 위쪽으로, 입력칸과 버튼을 위아래로 */
+@media (max-width: 560px) {
+  .ai-in { padding: 16px 14px 14px; }
+  .ai-form { flex-direction: column; }
+  .ai-form .btn { padding: 12px 18px; justify-content: center; }
+  .bubble-a { margin-left: 0; padding-top: 46px; }
+  .bubble-a::before { left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 8px; font-size: 10.5px; }
+  .bubble-u { max-width: 90%; }
+}
+/* 움직임을 줄이고 싶은 사람 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -566,7 +670,7 @@ details.tbl { margin-top: 8px; font-size: 12.5px; } details.tbl summary { cursor
         <h1>원하는 <em>강철</em>을<br>말로 설명하면,<br>AI가 만들어 드려요</h1>
         <p class="sub">실제 강철 2,669개의 시험 데이터를 공부한 AI가 성분과 열처리를 찾고, 강도를 예측하고, 원자 구조를 3D로 보여 줍니다. 처음이라도 괜찮아요. 쉬운 설명부터 시작해요.</p>
         <div class="cta"><a class="btn primary lg" href="#/ai">AI에게 물어보기 ➜</a><a class="btn lg" href="#/learn">처음이라면: 배우기</a></div>
-        <div class="stats"><div><b>2,669</b><span>강철 시험 데이터</span></div><div><b id="statSteels">43</b><span>실존 강종 예시</span></div><div><b>10</b><span>유명 금속 비교</span></div><div><b>3D</b><span>원자 구조 보기</span></div></div>
+        <div class="stats"><div><b>2,669</b><span>강철 시험 데이터</span></div><div><b id="statSteels">43</b><span>실존 강종 예시</span></div><div><b id="statRefs">28</b><span>유명 금속·소재 비교</span></div><div><b>3D</b><span>원자 구조 보기</span></div></div>
       </div>
       <div class="hero-vis"><div class="xtal hero-x" id="heroX"></div><p class="cap">마르텐사이트 결정(철 원자 사이에 탄소가 끼어 있어요). 드래그해서 돌려 보세요.</p></div>
     </div>
@@ -576,7 +680,7 @@ details.tbl { margin-top: 8px; font-size: 12.5px; } details.tbl summary { cursor
       <a class="feat" href="#/learn"><span class="fi">📘</span><b>배우기</b><p>금속이 뭔지, 강철은 왜 단단해지는지 그림과 비유로 쉽게. 마지막엔 퀴즈!</p></a>
       <a class="feat" href="#/ai"><span class="fi">🤖</span><b>AI 설계</b><p>“니켈 빼고 싸게, 항복 900 이상”처럼 말하면 성분과 열처리를 찾아 줘요.</p></a>
       <a class="feat" href="#/lab"><span class="fi">🧪</span><b>실험실</b><p>성분과 열처리를 직접 바꾸며 강도·3D 구조·상평형을 바로 확인해요.</p></a>
-      <a class="feat" href="#/steels"><span class="fi">📚</span><b>강종 도감</b><p>볼트·스프링·칼날·기어에 쓰는 실제 강철 43종을 분류별로 구경해요.</p></a>
+      <a class="feat" href="#/steels"><span class="fi">📚</span><b>강종 도감</b><p>볼트·스프링·칼날·기어에 쓰는 실제 강철 101종을 분류별로 구경해요.</p></a>
       <a class="feat" href="#/compare"><span class="fi">⚖️</span><b>비교</b><p>내가 만든 강철을 실존 강종, 알루미늄·티타늄 같은 유명 금속과 나란히.</p></a>
       <a class="feat" href="#/mine"><span class="fi">💾</span><b>내 설계</b><p>로그인하면 마음에 드는 설계를 저장해 두고 언제든 다시 열어요.</p></a>
     </div>
@@ -842,6 +946,7 @@ details.tbl { margin-top: 8px; font-size: 12.5px; } details.tbl summary { cursor
 <script src="model_data.js"></script>
 <script src="engine.js"></script>
 <script src="designer.js"></script>
+<script src="nlu.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -1148,11 +1253,19 @@ function renderFamous() {
 }
 
 /* ---------------- AI 설계 도우미 ---------------- */
-const AI_EX = ["다이아몬드 정도의 강도 금속", "엄청 튼튼한데 안 부러지는 강철", "HRC 55 이상 칼날용", "항복 900 이상, 연신 15% 이상, 니켈 빼고 싸게", "4140보다 강하고 용접 잘 되는 강",
-  "티타늄만큼 강한데 몰리브덴 없이", "볼트 10.9 등급", "스프링 만들고 싶어", "녹이 덜 스는 구조용 강, 원료비 0.6달러 이하", "지름 80mm 축, 항복 700 이상 질기게", "텅스텐처럼 단단한 금속", "자전거 프레임용 싼 강"];
-$("#aiEx").innerHTML = '<span class="hint" style="margin:0 4px 0 0">이렇게 물어보세요:</span>' + AI_EX.map(q => `<button type="button">${esc(q)}</button>`).join("");
-$("#aiEx").querySelectorAll("button").forEach(b => b.onclick = () => { $("#aiText").value = b.textContent; ask(b.textContent); });
+const AI_GROUPS = [
+  ["🛠", "만들기", "원하는 강철을 설계해요", ["다이아몬드처럼 단단한 강 만들어줘", "항복 900 이상, 연신 15% 이상, 니켈 빼고 싸게", "스프링 만들고 싶어"]],
+  ["📘", "알아보기", "소재 정보와 만드는 법", ["다이아몬드 알려줘", "티타늄은 어떻게 만들어?", "4140은 어디에 써?"]],
+  ["⚖️", "비교하기", "두 소재를 나란히", ["티타늄이랑 알루미늄 7075 비교", "다이아몬드랑 텅스텐 중 뭐가 더 단단해?", "금속 중에 제일 가벼운 게 뭐야?"]],
+  ["📖", "뜻 묻기", "어려운 말을 쉽게", ["담금질이 뭐야?", "크롬은 무슨 일을 해?", "풀림이랑 불림 차이"]],
+];
+$("#aiEx").className = "ai-start";
+$("#aiEx").innerHTML = AI_GROUPS.map(([ic, t, d, qs]) => `<div class="ai-grp"><h4><span>${ic}</span>${esc(t)}</h4><p>${esc(d)}</p>${qs.map(q => `<button type="button">${esc(q)}</button>`).join("")}</div>`).join("");
+$("#aiEx").insertAdjacentHTML("afterend", '<div class="ai-more"><button type="button" id="aiMore">💡 질문 예시 보기</button></div>');
+$("#aiMore").onclick = () => { const box = $("#aiEx").closest(".ai-in"); box.classList.toggle("show-ex"); $("#aiMore").textContent = box.classList.contains("show-ex") ? "예시 접기" : "💡 질문 예시 보기"; };
+$("#aiEx").querySelectorAll("button").forEach(b => b.onclick = () => { $("#aiEx").closest(".ai-in").classList.remove("show-ex"); $("#aiMore").textContent = "💡 질문 예시 보기"; $("#aiText").value = b.textContent; ask(b.textContent); });
 $("#aiForm").onsubmit = e => { e.preventDefault(); ask($("#aiText").value); };
+if ($("#statRefs")) $("#statRefs").textContent = Engine.data.refMetals.length;
 $("#aiText").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($("#aiText").value); } };
 const chat = { prev: null, busy: false, items: {}, n: 0 };
 const pct = p => `${Math.round(p * 100)}%`;
@@ -1174,7 +1287,7 @@ function conditionChips(spec, q) {
 function dcard(x, spec, title, isBest, extra = "") {
   const id = "d" + (++chat.n), q = x.r.q;
   chat.items[id] = { name: title, comp: { ...x.comp }, proc: { ...x.proc } };
-  return `<div class="dcard ${isBest ? "best" : ""}"><div class="top"><span class="nm">${esc(title)}</span>
+  return `<div class="dcard ${isBest ? "best" : ""}"><div class="dtop"><span class="nm">${esc(title)}</span>
       <span class="pr ${pclass(x.r.p)}" title="예측 구간을 고려해 모든 목표를 동시에 만족할 확률">목표 만족 ${pct(x.r.p)}</span></div>
     <div class="mono" style="font-size:12px">${esc(compText(x.comp))}</div>
     <div style="font-size:12.5px;color:var(--text-2)">${esc(Engine.describe(x.proc).split("  (")[0])}</div>
@@ -1200,6 +1313,106 @@ function limitingGoal(spec, q) {
   if (!worst && spec.minCI != null && q.ci < spec.minCI) return `내후성 지수(${q.ci.toFixed(1)} < ${spec.minCI})`;
   return worst && worst.t;
 }
+/* ---- 설계 말고 다른 답 (정보·만드는 법·비교·용어·원소·도움말·인사) ---- */
+const SS = () => refByName("SS400");
+function asMat(e) {   // 소재·강종을 같은 모양으로
+  if (e.type === "material") { const m = REF[e.id]; return { ...m, short: m.name.split(" (")[0], hv: m.hv, kind: "material" }; }
+  const p = Engine.data.presets[e.id], q = Engine.quick(p.comp, { ...p.proc, temper_h: 1, carburize: 0, cold_drawn: 0 });
+  return { name: p.name, short: p.name, YS: p.measured.YS, UTS: p.measured.UTS, elong: p.measured.elong, density: 7.85, hv: Math.round(p.measured.UTS / 3.2),
+    state: Engine.describe(p.proc).split("  (")[0], use: p.note, family: p.cat, kind: "steel", preset: p, q };
+}
+const statTiles = m => `<div class="vals">${[["항복", m.YS, "MPa"], ["인장", m.UTS, "MPa"], ["연신", m.elong, "%"], ["경도", m.hv, "HV"], ["밀도", m.density, "g/cm³"]]
+  .map(([k, v, u]) => `<div><b>${v == null ? "–" : fmt(v, u === "g/cm³" ? 2 : u === "%" && v < 2 ? 1 : 0)}</b><small>${k} ${u}</small></div>`).join("")}</div>`;
+function vsSteel(m) {
+  const s = SS(), out = [];
+  if (m.UTS) out.push(`당기는 힘(인장)은 일반 구조용강의 <b>${ratioTxt(m.UTS, s.UTS)}</b>`);
+  if (m.hv) out.push(`단단함(경도)은 <b>${ratioTxt(m.hv, s.hv)}</b>`);
+  out.push(`같은 크기면 무게는 <b>${ratioTxt(m.density, s.density)}</b>`);
+  return `일반 구조용강(SS400)과 비교하면: ${out.join(", ")}입니다.`;
+}
+const EXAMPLES = ["다이아몬드 알려줘", "다이아몬드 만들어줘", "티타늄이랑 알루미늄 비교", "다이아몬드는 어떻게 만들어?", "담금질이 뭐야?", "크롬은 무슨 일을 해?", "엄청 튼튼한 강철", "볼트 10.9 등급"];
+const exampleChips = (list = EXAMPLES) => `<div class="und ask-ex">${list.map(q => `<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+function answerHTML(nl) {
+  const k = nl.intent;
+  if (k === "chat") {
+    if (nl.kind === "greet") return `<p class="lead">안녕하세요! 👋 저는 강철 설계 도우미예요.</p><p>원하는 금속을 말로 설명하면 성분과 열처리를 찾아 드리고, 금속·소재에 대해 물어보면 알려 드려요.</p>${exampleChips()}`;
+    if (nl.kind === "thanks") return `<p class="lead">천만에요! 😊 더 궁금한 게 있으면 편하게 물어보세요.</p>${exampleChips(EXAMPLES.slice(0, 4))}`;
+    if (nl.kind === "who") return `<p class="lead">저는 이 사이트에 들어 있는 <b>강철 설계 도우미</b>예요.</p><p>인터넷 없이 브라우저 안에서 동작해요. 한국어 문장에서 <b>무엇을 원하는지(만들기·정보·비교·뜻 묻기)</b>와 <b>어떤 소재·조건인지</b>를 알아듣고(오타·띄어쓰기도 어느 정도 이해해요), 2,669건의 실제 시험 기록으로 배운 강도 모델로 강철을 설계해요. ChatGPT 같은 큰 언어 모델은 아니어서, 강철·금속과 관계없는 이야기는 잘 못 해요.</p>${exampleChips()}`;
+    return `<p class="lead">이런 걸 할 수 있어요.</p><div class="ai-note">🛠 <b>만들기</b>: “다이아몬드처럼 단단한 강 만들어줘”, “항복 900 이상 니켈 빼고”, “스프링 만들고 싶어”<br>📘 <b>정보</b>: “티타늄 알려줘”, “4140은 어디에 써?”, “다이아몬드는 어떻게 만들어?”<br>⚖️ <b>비교</b>: “티타늄이랑 알루미늄 7075 비교”, “다이아몬드랑 텅스텐 중 뭐가 더 단단해?”<br>📖 <b>뜻</b>: “뜨임이 뭐야?”, “크롬은 무슨 일을 해?”<br>💬 결과를 본 뒤 “더 싸게”, “더 강하게”, “그거 만드는 법”처럼 이어서 물어도 돼요.</div>${NLU.learnedCount() ? `<div class="ai-note">🧠 배운 말 ${NLU.learnedCount()}개: ${NLU.learnedList().map(([w, key]) => `${esc(w)}→${esc(key)}`).join(", ")} <button class="btn" data-forget="1" type="button">모두 지우기</button></div>` : ""}${exampleChips()}`;
+  }
+  if (k === "info" || k === "made") {
+    const m = asMat(nl.ent);
+    if (m.kind === "steel") {
+      const p = m.preset, dec = decodeGrade(p.grade).map(([a, , c]) => `${esc(a)} = ${esc(c)}`).join(", ");
+      return `<p class="lead">🔩 <b>${esc(p.name)}</b> · ${esc(p.cat)}</p><p>${esc(p.note)}</p>${statTiles(m)}
+        <p style="font-size:13px;color:var(--text-2)">실제 시험 기록(${esc(m.state)}) 기준 · 이름 읽는 법: ${dec}<br>성분: <span class="mono">${esc(compText(p.comp))}</span></p>
+        <p>${(u => `이 정도 항복강도는 <b>${esc(u[1])}</b> 수준이고, 보통 ${esc(u[2])}에 써요.`)(usageOf(p.measured.YS))} ${vsSteel(m)}</p>
+        ${k === "made" ? `<div class="ai-note">🏭 강철은 철광석을 녹여 탄소를 조절한 뒤(제강) 필요한 원소를 넣고, 압연·단조로 모양을 만든 다음 열처리해서 만들어요. 이 강의 열처리는 “${esc(m.state)}”입니다.</div>` : ""}
+        <div class="acts"><button class="btn primary" data-steel="${esc(p.name)}" type="button">자세히 (성분 설명·시험 기록)</button><button class="btn" data-ask="${esc(p.name.split(" ")[0])}보다 강하게 만들어줘" type="button">이보다 강하게 설계</button><button class="btn" data-ask="${esc(p.name.split(" ")[0])}보다 싸게" type="button">이보다 싸게</button></div>`;
+    }
+    const made = m.made ? `<div class="ai-note">🏭 <b>어떻게 만들까?</b> ${esc(m.made)}</div>` : "";
+    return `<p class="lead">${m.family === "탄소 결정" ? "💎" : "🔎"} <b>${esc(m.name)}</b> · ${esc(m.family)}</p>
+      ${k === "made" ? made : ""}
+      <p>${esc(m.about || m.use)}</p>${statTiles(m)}
+      <p style="font-size:13px;color:var(--text-2)">${esc(m.state)} 상태의 대표값 · 쓰임: ${esc(m.use)}</p>
+      <p>${vsSteel(m)}</p>
+      ${m.kid ? `<div class="easy" style="display:block"><b>쉽게 말하면</b> ${esc(m.kid)}</div>` : ""}
+      ${k === "info" ? made : ""}${m.note ? `<div class="ai-note">${esc(m.note)}</div>` : ""}
+      ${nl.askVs ? `<div class="ai-note">⚖️ 무엇과 비교해 볼까요?</div>${exampleChips(["티타늄", "알루미늄 7075", "다이아몬드", "4140", "304 스테인리스"].filter(x => !m.name.includes(x.split(" ")[0])).slice(0, 4).map(x => `${m.short}이랑 ${x} 비교`))}` : ""}
+      <div class="acts"><button class="btn primary" data-ask="${esc(m.keys[0])} 수준으로 강철 만들어줘" type="button">이 수준의 강철 설계하기</button><button class="btn" data-go="#/lab/metals" type="button">유명 금속 비교 그래프</button></div>`;
+  }
+  if (k === "compare") {
+    const ms = nl.ents.map(asMat), cols = ms.map(m => `<th>${esc(m.short)}</th>`).join("");
+    const row = (lab, f, d = 0, u = "") => `<tr><td>${lab}</td>${ms.map(m => `<td>${f(m) == null ? "–" : fmt(f(m), d) + u}</td>`).join("")}</tr>`;
+    const winner = (lab, f, low) => { const xs = ms.filter(m => f(m) != null); if (xs.length < 2) return ""; const w = xs.reduce((a, b) => (low ? f(b) < f(a) : f(b) > f(a)) ? b : a); return `<li>${lab}: <b>${esc(w.short)}</b></li>`; };
+    return `<p class="lead">⚖️ ${ms.map(m => `<b>${esc(m.short)}</b>`).join(" vs ")}</p>
+      <div style="overflow-x:auto"><table class="cmp-mini"><thead><tr><th></th>${cols}</tr></thead><tbody>
+      ${row("항복강도", m => m.YS, 0, " MPa")}${row("인장강도", m => m.UTS, 0, " MPa")}${row("연신율", m => m.elong, 0, "%")}${row("경도", m => m.hv, 0, " HV")}${row("밀도", m => m.density, 2, " g/cm³")}${row("무게당 강도", m => m.YS ? m.YS / m.density : m.UTS ? m.UTS / m.density : null)}
+      </tbody></table></div>
+      <ul class="win">${winner("더 강한 것(인장)", m => m.UTS)}${winner("더 단단한 것(경도)", m => m.hv)}${winner("더 잘 늘어나는(덜 부러지는) 것", m => m.elong)}${winner("더 가벼운 것", m => m.density, true)}</ul>
+      <p class="hint">강종은 실제 시험 기록, 다른 소재는 대표값입니다. 경도는 강은 인장강도÷3.2로 어림했습니다.</p>
+      <div class="acts">${ms.map(m => `<button class="btn" data-ask="${esc(m.short)} 알려줘" type="button">${esc(m.short)} 자세히</button>`).join("")}</div>`;
+  }
+  if (k === "term") {
+    const [aliases, mean] = Engine.data.glossary[nl.ent.id];
+    return `<p class="lead">📖 <b>${esc(nl.ent.id)}</b>${aliases.length ? ` <span style="color:var(--muted);font-size:13px">(${esc(aliases.slice(0, 3).join(", "))})</span>` : ""}</p><p>${esc(mean)}</p>
+      <div class="acts"><button class="btn" data-go="#/learn" type="button">배우기에서 더 보기</button></div>`;
+  }
+  if (k === "rank") {
+    const R = { hv: ["가장 단단한 것", m => m.hv, "경도 HV", 0, false], uts: ["가장 센 것(인장강도)", m => m.UTS, "인장강도 MPa", 0, false], light: ["가장 가벼운 것", m => m.density, "밀도 g/cm³", 2, true],
+      heavy: ["가장 무거운 것", m => m.density, "밀도 g/cm³", 2, false], elong: ["가장 잘 늘어나는 것", m => m.elong, "연신율 %", 0, false] }[nl.rank];
+    const rows = REF.filter(m => R[1](m) != null).sort((a, b) => R[4] ? R[1](a) - R[1](b) : R[1](b) - R[1](a)).slice(0, 6);
+    const metal = rows.filter(m => m.family !== "탄소 결정");
+    return `<p class="lead">🏆 이 사이트에 있는 소재 중 <b>${R[0]}</b></p>
+      <div style="overflow-x:auto"><table class="cmp-mini"><thead><tr><th>순위</th><th>소재</th><th>${R[2]}</th></tr></thead><tbody>${rows.map((m, i) => `<tr><td>${i + 1}</td><td style="text-align:left">${esc(m.name)}</td><td>${fmt(R[1](m), R[3])}</td></tr>`).join("")}</tbody></table></div>
+      ${nl.rank === "hv" ? `<p>다이아몬드는 금속이 아니라 탄소 결정이고, <b>금속 중에는 ${esc(metal[0].name.split(" (")[0])}</b>이(가) 가장 단단한 편이에요. 이 사이트에서 설계할 수 있는 강철은 보통 경도 HV 600 안팎(담금질한 공구강은 700 이상)까지예요.</p>` : ""}
+      <p class="hint">대표값 비교입니다. 실제 값은 열처리·제품에 따라 달라요.</p>
+      <div class="acts"><button class="btn primary" data-ask="세상에서 제일 센 강 만들어줘" type="button">강철로 만들 수 있는 가장 센 설계</button><button class="btn" data-go="#/lab/metals" type="button">비교 그래프</button></div>`;
+  }
+  if (k === "terms") return `<p class="lead">📖 ${nl.ents.map(e => `<b>${esc(e.id)}</b>`).join(" · ")}</p>${nl.ents.map(e => `<p><b>${esc(e.id)}</b>: ${esc(Engine.data.glossary[e.id][1])}</p>`).join("")}<div class="acts"><button class="btn" data-go="#/learn" type="button">배우기에서 더 보기</button></div>`;
+  if (k === "element") {
+    const e = nl.el.id, info = Engine.data.elementInfo[e], kid = Engine.data.elementKids[e];
+    return `<p class="lead">⚗️ <b>${esc(nl.el.name)}</b>: ${esc(info[0])}</p><p>${esc(info[1])}</p><p style="font-size:13px;color:var(--text-2)">강철에 넣는 보통 양: ${esc(info[2])}</p>
+      ${kid ? `<div class="easy" style="display:block"><b>${kid[0]} ${esc(kid[1])}</b> ${esc(kid[2])}</div>` : ""}
+      <div class="acts">${Engine.bounds[e] ? `<button class="btn" data-ask="${esc(EL_NAME(e))} ${+(Engine.bounds[e][1] * 0.4).toPrecision(2)}% 이상 넣은 튼튼한 강" type="button">이 원소를 쓴 강 찾기</button>` : ""}<button class="btn" data-ask="${esc(EL_NAME(e))} 빼고 튼튼한 강" type="button">이 원소 없이 설계</button></div>`;
+  }
+  if (k === "faq") return `<p class="lead">📘 ${esc(nl.faq.question)}</p><p>${esc(nl.faq.answer)}</p><div class="acts"><button class="btn" data-go="#/help" type="button">도움말 더 보기</button></div>`;
+  if (nl.kind === "make" && !nl.guess) return `<p class="lead">좋아요, 만들어 볼게요! 🛠 어떤 강철을 원하는지 조금만 더 알려 주세요.</p><p>강도(숫자나 “아주 튼튼한”), 용도(볼트·스프링·칼날), 비슷한 소재(“티타늄만큼”), 빼고 싶은 원소, 값 같은 조건 중 하나만 말해도 돼요.</p>${exampleChips(["아주 튼튼한 강 만들어줘", "티타늄만큼 강한 강", "스프링 만들고 싶어", "싸고 용접 잘 되는 강", "다이아몬드처럼 단단하게"])}`;
+  const g = nl.guessInfo, gn = g ? g.name.split(" (")[0] : "";
+  return `<p class="lead">무슨 뜻인지 정확히 모르겠어요. 😅${g ? ` 혹시 <b>${esc(gn)}</b>를 말씀하신 건가요?` : ""}</p>
+    ${g ? `<div class="und ask-ex"><button type="button" data-learn="${esc(g.word)}" data-key="${esc(g.k)}" data-text="${esc(nl.orig || "")}">네, ${esc(gn)} 맞아요 (기억해 둘게요)</button><button type="button" data-ask="${esc(gn)} 알려줘">${esc(gn)} 알려줘</button></div>` : ""}
+    <p>이렇게 물어보면 잘 알아들어요.</p>${exampleChips()}`;
+}
+const EL_NAME = e => ({ C: "탄소", Si: "규소", Mn: "망간", Ni: "니켈", Cr: "크롬", Mo: "몰리브덴", V: "바나듐", Cu: "구리", B: "붕소", Co: "코발트", W: "텅스텐", Nb: "나이오븀", Ti: "티타늄", Al: "알루미늄" }[e] || e);
+function bindAnswer(msg) {
+  msg.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => ask(b.dataset.ask));
+  msg.querySelectorAll("[data-learn]").forEach(b => b.onclick = () => {
+    if (NLU.learn(b.dataset.learn, b.dataset.key)) { toast(`“${b.dataset.learn}” = ${b.dataset.key} 로 기억했어요. 다음부터 바로 알아들어요.`); ask(b.dataset.text || b.dataset.key + " 알려줘"); }
+  });
+  msg.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => { NLU.forget(); toast("배운 말을 모두 지웠어요."); b.closest(".ai-note").remove(); });
+  msg.querySelectorAll("[data-steel]").forEach(b => b.onclick = () => openSteel(b.dataset.steel));
+  msg.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
 async function ask(text) {
   text = text.trim();
   if (!text || chat.busy) return;
@@ -1210,15 +1423,24 @@ async function ask(text) {
   $("#aiText").value = "";
   try {
     await Engine.ready;
-    const spec = Designer.parse(text, chat.prev);
-    if (spec.empty) {
-      msg.innerHTML = `<p class="lead">원하는 조건을 찾지 못했습니다. 예를 들어 이렇게 물어보세요.</p>
-        <div class="und"><span>항복 800 이상 연신 15% 이상</span><span>아주 튼튼한</span><span>다이아몬드급 강도</span><span>HRC 60</span><span>니켈 빼고 싸게</span><span>4140보다 강하게</span><span>스프링·볼트·축·칼날·베어링·철근</span><span>용접 잘 되는</span><span>녹 덜 스는</span><span>수냉·오일·노멀라이징</span><span>지름 50mm</span></div>` +
-        spec.notes.map(n => `<div class="ai-note">${esc(n)}</div>`).join("");
-      return;
+    const nl = NLU.analyze(text, { prev: chat.prev, last: chat.last });
+    const focus = nl.ent || (nl.ents || []).find(e => e.type === "material" || e.type === "steel");
+    if (focus) chat.last = focus;
+    const fixLine = nl.fixes.length || nl.usedCtx ? `<div class="und">${nl.fixes.map(f => `<span>✏️ “${esc(f.from)}” → ${esc(f.to)}(으)로 알아들었어요</span>`).join("")}${nl.usedCtx ? `<span>💬 “그거” = ${esc(chat.last.name)}</span>` : ""}</div>` : "";
+    if (nl.intent !== "design" && nl.intent !== "make") { msg.innerHTML = fixLine + answerHTML(nl); bindAnswer(msg); msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+    let spec = nl.spec, pre = fixLine;
+    if (nl.intent === "make") {
+      const ent = nl.ent, r = ent.type === "material" ? REF[ent.id] : null;
+      spec = Designer.parse(nl.text, chat.prev);
+      if (spec.empty) spec = Designer.parse(`${r ? r.keys[0] : ent.name.split(" ")[0]} 수준으로`, chat.prev);
+      if (r) spec.notes = spec.notes.filter(n => !n.startsWith(r.name.replace(/ \(.*\)$/, "") + ":"));   // 위 소개와 겹치는 설명 빼기
+      if (r && r.family !== "강" && r.family !== "초고강도강") pre += `<div class="ai-note">🔬 <b>${esc(r.name)}</b>: ${esc(r.about || r.use)}<br>이 사이트는 <b>강철(저합금강·탄소강)</b>만 설계할 수 있어서 ${esc(r.name.split(" (")[0])} 그 자체는 만들 수 없어요.${r.made ? ` 실제로는 이렇게 만들어요: ${esc(r.made)}` : ""}<br>대신 <b>강철로 ${esc(r.name.split(" (")[0])}에 가장 가까운 것</b>을 찾아볼게요.</div>`;
+      else if (ent.type === "steel") pre += `<div class="ai-note">🔩 <b>${esc(ent.name)}</b>은 실존 강종이에요. <button class="btn" data-steel="${esc(ent.name)}" type="button">이 강종 자세히 보기</button> 아래는 이 강종 수준의 강도를 내는 다른 조성·열처리 후보입니다.</div>`;
     }
+    if (!spec || spec.empty) { msg.innerHTML = pre + answerHTML({ intent: "unknown", guess: null }); bindAnswer(msg); return; }
     const und = `<div class="und">${spec.understood.map(u => `<span>${esc(u)}</span>`).join("")}</div>` + spec.notes.map(n => `<div class="ai-note">${esc(n)}</div>`).join("");
-    msg.innerHTML = `<p class="lead"><span class="spin"></span>&nbsp; 이렇게 이해했습니다. 강도 모델로 조성과 열처리를 찾는 중입니다(약 5초).</p>${und}<div class="ai-bar"><div></div></div>`;
+    msg.innerHTML = `${pre}<p class="lead"><span class="spin"></span>&nbsp; 이렇게 이해했습니다. 강도 모델로 조성과 열처리를 찾는 중입니다(약 5초).</p>${und}<div class="ai-bar"><div></div></div>`;
+    bindAnswer(msg);
     msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
     const bar = msg.querySelector(".ai-bar div");
     const res = await Designer.search(spec, f => bar.style.width = Math.round(f * 100) + "%");
@@ -1233,12 +1455,13 @@ async function ask(text) {
     else if (bestP >= 0.5) lead = `조건을 대체로 만족하는 후보를 찾았지만 여유가 크지 않습니다. 실제 시험으로 꼭 확인하세요.`;
     else lead = `모든 조건을 동시에 만족하기 어렵습니다. 가장 아쉬운 조건은 <b>${esc(limitingGoal(spec, best.r.q) || "데이터 범위")}</b>입니다. 조건을 조금 낮추거나 빼 보세요.`;
     const bestTop = x => x === best;
-    msg.innerHTML = `<p class="lead">${lead}</p>${und}
+    msg.innerHTML = `${pre}<p class="lead">${lead}</p>${und}
       <div class="ai-group">① AI가 새로 만든 조성 (실제 강종 사이를 보간한 설계안)</div>
       <div class="ai-cards">${res.designs.map((x, i) => dcard(x, spec, `AI 설계안 ${i + 1}`, bestTop(x))).join("")}</div>
       <div class="ai-group">② 같은 조건에 맞는 실존 강종 + 최적 열처리</div>
       <div class="ai-cards">${res.steels.map(x => dcard(x, spec, x.preset.name, bestTop(x), `<b>${esc(x.preset.cat)}</b> · ${esc(x.preset.note)} `)).join("")}</div>
       <p class="hint">후속 질문도 됩니다: “더 싸게”, “더 강하게”, “크롬 빼고”, “수냉으로”처럼 쓰면 이 조건을 이어받아 다시 찾습니다. 결과는 강도 모델의 예측이라 <b>참고용</b>입니다.</p>`;
+    bindAnswer(msg);
     msg.querySelectorAll("[data-load]").forEach(b => b.onclick = () => { const it = chat.items[b.dataset.load]; loadDesign(it.name, it.comp, it.proc); go("#/lab"); });
     msg.querySelectorAll("[data-cmp]").forEach(b => b.onclick = async () => { const it = chat.items[b.dataset.cmp]; b.textContent = "…";
       await addCompare(it.name, { comp: { ...Object.fromEntries([...ELEMENTS, ...EXTRA].map(([e]) => [e, 0])), ...it.comp }, proc: { ...it.proc } }); b.textContent = "✓ 담김"; });

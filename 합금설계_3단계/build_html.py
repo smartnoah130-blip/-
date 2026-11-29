@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 STAGE2 = ROOT.parent / "합금설계_2단계"
 sys.path.insert(0, str(STAGE2))
 
-from catalog import CATEGORIES, ELEMENT_INFO, ELEMENT_KIDS, HELP, PRESETS, PROCESS_INFO, REF_METALS  # noqa: E402
+from catalog import CATEGORIES, ELEMENT_INFO, ELEMENT_KIDS, GLOSSARY, HELP, PRESETS, PROCESS_INFO, REF_METALS  # noqa: E402
 from core import HJ_C, K_NEIGHBORS, REF_TEMPER_H, WIDEN, Z90, Bundle, load_prices  # noqa: E402
 from datasets import DATASETS, LOWALLOY_ELEMENTS  # noqa: E402
 
@@ -168,12 +168,12 @@ def build(out: Path, workers: int, site: Path | None = None) -> Path:
     from phase_check import PHASE_LABEL
     payload = model_payload(b, data)
     payload.update({"presets": ps, "categories": CATEGORIES, "elementInfo": ELEMENT_INFO, "processInfo": PROCESS_INFO,
-                    "phase": phase_table(ps, workers), "phaseLabels": PHASE_LABEL, "refMetals": REF_METALS, "elementKids": ELEMENT_KIDS, "help": HELP,
+                    "phase": phase_table(ps, workers), "phaseLabels": PHASE_LABEL, "refMetals": REF_METALS, "elementKids": ELEMENT_KIDS, "help": HELP, "glossary": GLOSSARY,
                     "built": time.strftime("%Y-%m-%d")})
     src = (WEB / "index.html").read_text(encoding="utf-8")
     js = lambda name: (WEB / name).read_text(encoding="utf-8").replace("</script", "<\\/script")
     data_js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    names = ["crystal.js", "engine.js", "designer.js"]
+    names = ["crystal.js", "engine.js", "designer.js", "nlu.js"]
     html = src
     for n in names:
         html = html.replace(f'<script src="{n}"></script>', f"<script>\n{js(n)}\n</script>")
